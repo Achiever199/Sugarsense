@@ -1,0 +1,126 @@
+{
+  "dataset": {
+    "rows": 429086,
+    "features": [
+      "age_group",
+      "female",
+      "bmi",
+      "high_bp",
+      "high_chol",
+      "smoked_100",
+      "stroke",
+      "heart_disease",
+      "phys_activity",
+      "heavy_drinker",
+      "gen_health",
+      "phys_unwell_days",
+      "ment_unwell_days",
+      "diff_walking",
+      "arthritis"
+    ],
+    "positive_rate": 0.16402306297572047,
+    "train_rows": 343268,
+    "test_rows": 85818
+  },
+  "selected_model": "XGBoost",
+  "candidates": {
+    "LogisticRegression": {
+      "tuning_cv_auc": 0.8080795946024959,
+      "best_params": {
+        "clf__C": 0.014936568554617643
+      }
+    },
+    "HistGradientBoosting": {
+      "tuning_cv_auc": 0.812694049921659,
+      "best_params": {
+        "clf__l2_regularization": 0.23345864076016243,
+        "clf__learning_rate": 0.12195678219063029,
+        "clf__max_iter": 150,
+        "clf__max_leaf_nodes": 10,
+        "clf__min_samples_leaf": 70
+      }
+    },
+    "XGBoost": {
+      "tuning_cv_auc": 0.8141980281641074,
+      "best_params": {
+        "clf__colsample_bytree": 0.6399899663272012,
+        "clf__learning_rate": 0.057580958195865915,
+        "clf__max_depth": 3,
+        "clf__min_child_weight": 4,
+        "clf__n_estimators": 203,
+        "clf__reg_lambda": 2.607024758370768,
+        "clf__subsample": 0.608233797718321
+      }
+    }
+  },
+  "test": {
+    "roc_auc": 0.8123043250185222,
+    "roc_auc_95ci": [
+      0.8089141692835156,
+      0.8163531041897489
+    ],
+    "pr_auc": 0.45050904429008326,
+    "pr_auc_baseline": 0.16402153394392785,
+    "brier": 0.11125026643276215,
+    "at_default_0.5": {
+      "threshold": 0.5,
+      "accuracy": 0.8453937402409751,
+      "precision": 0.591901728844404,
+      "recall_sensitivity": 0.18485365160556977,
+      "specificity": 0.9749937275236263,
+      "f1": 0.28172368990905156,
+      "f2": 0.214332784184514,
+      "tn": 69948,
+      "fp": 1794,
+      "fn": 11474,
+      "tp": 2602
+    },
+    "at_screening_threshold": {
+      "threshold": 0.13,
+      "accuracy": 0.660350975319863,
+      "precision": 0.30565298122550033,
+      "recall_sensitivity": 0.8420005683432793,
+      "specificity": 0.6247107691449918,
+      "f1": 0.44849769166729736,
+      "f2": 0.6232646192679848,
+      "tn": 44818,
+      "fp": 26924,
+      "fn": 2224,
+      "tp": 11852
+    },
+    "lift": {
+      "top_10pct": {
+        "share_of_all_cases_captured": 0.3171355498721228,
+        "positive_rate_in_group": 0.5202190886843026,
+        "lift_vs_base_rate": 3.1716511617440664
+      },
+      "top_20pct": {
+        "share_of_all_cases_captured": 0.5250071042909917,
+        "positive_rate_in_group": 0.43057740488259627,
+        "lift_vs_base_rate": 2.6251272898703215
+      }
+    }
+  },
+  "all_models_test_auc": {
+    "LogisticRegression": 0.8046003194532548,
+    "HistGradientBoosting": 0.8123368474847064,
+    "XGBoost": 0.8123043250185222
+  },
+  "shap_mean_abs": {
+    "gen_health": 0.0456,
+    "age_group": 0.0395,
+    "high_bp": 0.0393,
+    "bmi": 0.036,
+    "high_chol": 0.0286,
+    "phys_activity": 0.0107,
+    "diff_walking": 0.0099,
+    "heavy_drinker": 0.008,
+    "heart_disease": 0.0074,
+    "female": 0.0067,
+    "ment_unwell_days": 0.0031,
+    "smoked_100": 0.0025,
+    "stroke": 0.0024,
+    "phys_unwell_days": 0.0014,
+    "arthritis": 0.0006
+  }
+}

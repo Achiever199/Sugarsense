@@ -1,0 +1,10 @@
+pandas
+numpy
+scikit-learn
+xgboost
+shap
+matplotlib
+joblib
+scipy
+streamlit>=1.40
+anthropic>=0.40
