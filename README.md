@@ -61,6 +61,38 @@ The screening threshold was chosen on out-of-fold training predictions by maximi
 - Probability calibration check, bootstrap confidence interval, and SHAP explanations (global summary and per-person).
 - Top drivers by mean |SHAP|: general health, age, high blood pressure, BMI, high cholesterol.
 
+## Validation
+
+### Out-of-time (BRFSS 2022 and 2023)
+
+BRFSS asks the blood pressure and cholesterol questions only in odd-numbered years, so the 2022 file has neither. Models were retrained on the 13 features present in both years and tested across years, in both directions.
+
+| Train | Test | ROC-AUC (95% CI) |
+|---|---|---|
+| 2022 | 2022 held-out | 0.803 (0.799 - 0.806) |
+| 2022 | 2023 held-out (forward in time) | 0.796 (0.792 - 0.800) |
+| 2023 | 2023 held-out | 0.796 (0.792 - 0.800) |
+| 2023 | 2022 held-out | 0.803 (0.798 - 0.806) |
+
+A model trained on 2022 performs on 2023 exactly as well as a model trained on 2023 itself, so there is no measurable drift between years. The deployed 15-feature model scores 0.812; blood pressure and cholesterol add about 0.016 AUC over the 13-feature version. Both years come from the same survey instrument, so this is not independent external validation.
+
+### Subgroup audit (deployed model, 2023 held-out test set)
+
+![Subgroup performance](reports/fairness.png)
+
+| Dimension | ROC-AUC | Sensitivity at screening line | Calibration (mean predicted vs observed risk) |
+|---|---|---|---|
+| Sex | 0.81 / 0.81 | 83% / 85% | matches |
+| Age band | 0.71 (75+) to 0.81 (35-44) | 17% (18-34), 54% (35-44), 78% (45-54), 88-91% (55+) | matches |
+| Race / ethnicity | 0.80 to 0.85 | 63% (Asian) to 87% (Black, other) | under-predicts for Asian (9.1% vs 14.3%), Black (19.9% vs 24.2%), American Indian / Alaska Native (18.6% vs 25.7%) and Hispanic (13.8% vs 17.0%) respondents; over-predicts for White respondents (16.8% vs 15.3%) |
+| Household income | 0.78 to 0.82 | 92% (< $15k) to 71% ($200k+) | matches |
+
+Findings:
+
+- Discrimination (AUC) is consistent across sex, race/ethnicity and income. It is lowest in the oldest age bands, where the age range within the band is narrow.
+- A single screening threshold behaves very differently by age: it flags most adults over 55 (specificity 33-51%) and few adults under 35 (sensitivity 17%), because diabetes is rare in young adults and their predicted risk seldom reaches the line.
+- Race and ethnicity are not model inputs. Risk is under-estimated for several groups, consistent with research showing type 2 diabetes develops at lower BMI in Asian and other populations. Group sizes are small for Asian (2,353) and American Indian / Alaska Native (1,340) respondents, so these estimates are uncertain.
+
 ## Project structure
 
 ```
@@ -68,6 +100,7 @@ app.py                  Streamlit app (hero, risk check, chat, about)
 ui.py                   HTML/CSS fragments: gauge, factor bars, missions, 3D hero builder
 sugarman.py             Chat engine: Claude streaming, offline knowledge base, emergency guard
 train.py                Training and evaluation pipeline
+validate.py             Out-of-time validation (2022/2023) and subgroup fairness audit
 assets/                 sugarman_scene.js, sugarman3d.html, style.css, three.min.js (three.js r128, MIT)
 .streamlit/config.toml  Theme
 models/ reports/        Trained model, metrics and figures
@@ -80,9 +113,10 @@ Place `BRFSS2023.csv` (CDC BRFSS 2023 annual data, CSV) in `data/`.
 ```bash
 pip install -r requirements.txt
 python train.py          # trains, evaluates, saves models/ and reports/ (about 2 minutes)
+python validate.py       # temporal validation and fairness audit (needs data/LLCP2022.XPT)
 streamlit run app.py     # Sugarman app
 ```
 
 ## Limitations
 
-Self-reported, cross-sectional survey data: the model estimates the likelihood that a person with a given profile reports diabetes or prediabetes, not future onset. Survey weights are not applied, so results describe the survey sample rather than national prevalence. It is a screening aid, not a diagnostic device, and requires external and clinical validation before any real-world use. The chat assistant provides educational information only.
+Self-reported, cross-sectional survey data: the model estimates the likelihood that a person with a given profile reports diabetes or prediabetes, not future onset. Survey weights are not applied, so results describe the survey sample rather than national prevalence. Risk is under-estimated for some racial and ethnic groups and one threshold suits older adults better than younger ones (see Validation). It is a screening aid, not a diagnostic device, and requires external and clinical validation before any real-world use. The chat assistant provides educational information only.
