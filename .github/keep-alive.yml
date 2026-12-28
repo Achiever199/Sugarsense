@@ -1,0 +1,44 @@
+name: Keep Sugar App Active
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"   # every 4 hours, UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+
+      - name: Wake Streamlit app
+        run: python .github/scripts/wake_streamlit.py
+
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: streamlit-wake-debug
+          path: wake-debug/
+          if-no-files-found: ignore
+          retention-days: 7
