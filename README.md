@@ -1,6 +1,59 @@
-# Sugarman: Early Diabetes Risk Screener
+<div align="center">
 
-Machine-learning screening tool that estimates an adult's risk of diabetes or prediabetes from 15 questions a person can answer without a lab test, explains every prediction with SHAP, and comes with Sugarman: a 3D mascot who reacts to the result and a chat assistant for questions about diabetes and healthy living. Early detection reduces complications and healthcare cost; this project targets low-cost, population-scale screening.
+# 🦸 Sugarsense
+
+**Early diabetes risk screening in about a minute, with every score explained. No lab test needed.**
+
+[![Live demo](https://img.shields.io/badge/Live_demo-Open_app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://sugarrsseennssee.streamlit.app/)
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![XGBoost](https://img.shields.io/badge/Model-XGBoost-006ACC)
+![SHAP](https://img.shields.io/badge/Explainability-SHAP-8A2BE2)
+![ROC-AUC](https://img.shields.io/badge/Test_ROC--AUC-0.812-2EA44F)
+
+![Sugarsense welcome screen](docs/welcome.png)
+
+</div>
+
+> The demo runs on free hosting. If you see a sleep screen, click **Yes, get this app back up!** and give it a moment.
+
+> ⚠️ Sugarsense is an educational screening aid, not a diagnostic device.
+
+## Highlights
+
+- **15 everyday questions** give an estimate of diabetes or prediabetes risk.
+- **Explainable:** SHAP shows which answers pushed each score up or down.
+- **Built on 429,086 survey responses** from CDC BRFSS 2023.
+- **Evaluated on held-out data:** ROC-AUC 0.812, 84.2% sensitivity and 62.5% specificity at the screening threshold, plus checks across years and subgroups.
+- **Sugarman**, an animated 3D mascot and chat assistant with an offline fallback and emergency warnings.
+
+**Contents:** [Screenshots](#screenshots) · [How it works](#how-it-works) · [Interface](#interface) · [Data](#data) · [Results](#results) · [Method](#method) · [Validation](#validation) · [Run](#run) · [Limitations](#limitations)
+
+## Screenshots
+
+**Home**
+
+![Home screen with the Sugarman mascot](docs/home.png)
+
+**Risk check**
+
+![Risk check form](docs/form.png)
+
+**Example result**
+
+![Risk gauge and the factors behind the score](docs/result.png)
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[15 answers] --> B[XGBoost model]
+    B --> C[Risk estimate]
+    B --> D[SHAP factors]
+    C --> E[Verdict and next steps]
+    D --> E
+    E --> F[Ask Sugarman chat]
+```
 
 ## Interface
 
@@ -104,18 +157,31 @@ validate.py             Out-of-time validation (2022/2023) and subgroup fairness
 assets/                 sugarman_scene.js, sugarman3d.html, style.css, three.min.js (three.js r128, MIT)
 .streamlit/config.toml  Theme
 models/ reports/        Trained model, metrics and figures
+docs/                   README screenshots
+.github/                Keep-alive workflow and wake-up script
 ```
 
 ## Run
 
-Place `BRFSS2023.csv` (CDC BRFSS 2023 annual data, CSV) in `data/`.
+The trained model is included, so you can start the app without downloading any data:
 
 ```bash
+git clone https://github.com/Achiever199/Sugarsense.git
+cd Sugarsense
 pip install -r requirements.txt
+streamlit run app.py
+```
+
+To retrain, place `BRFSS2023.csv` (CDC BRFSS 2023 annual data, CSV) in `data/`.
+
+```bash
 python train.py          # trains, evaluates, saves models/ and reports/ (about 2 minutes)
 python validate.py       # temporal validation and fairness audit (needs data/LLCP2022.XPT)
-streamlit run app.py     # Sugarman app
 ```
+
+## Keeping the demo awake
+
+A GitHub Actions workflow ([keep-alive.yml](.github/workflows/keep-alive.yml)) opens the app in a headless browser every 4 hours and wakes it if it is asleep. This is best-effort: scheduled runs can be delayed and free hosting does not guarantee uptime.
 
 ## Limitations
 
