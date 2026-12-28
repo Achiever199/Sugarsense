@@ -32,10 +32,14 @@ jobs:
       - name: Wake Streamlit App
         run: python .github/scripts/wake_streamlit.py
 
-      - name: Upload failure screenshot
-        if: failure()
+      
+      - name: Upload debugging files
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wake-failure-screenshot
-          path: wake-failure.png
+          name: streamlit-wake-debug
+          path: |
+            wake-debug.png
+            wake-debug.html
+            wake-debug.txt
           if-no-files-found: ignore
