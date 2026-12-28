@@ -6,13 +6,36 @@ on:
     - cron: "23 */4 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  ping:
+  wake:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
 
     steps:
-      - name: Ping Streamlit App
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
         run: |
-          curl -L --fail --max-time 60 \
-          "https://sugarrsseennssee.streamlit.app/" \
-          -o /dev/null
+          python -m pip install --upgrade pip
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Wake Streamlit App
+        run: python .github/scripts/wake_streamlit.py
+
+      - name: Upload failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wake-failure-screenshot
+          path: wake-failure.png
+          if-no-files-found: ignore
